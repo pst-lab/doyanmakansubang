@@ -1,0 +1,30 @@
+<IfModule mod_rewrite.c>
+    <IfModule mod_negotiation.c>
+        Options -MultiViews -Indexes
+    </IfModule>
+
+    RewriteEngine On
+
+    # Handle Authorization & X-XSRF-Token headers
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+    RewriteCond %{HTTP:x-xsrf-token} .
+    RewriteRule .* - [E=HTTP_X_XSRF_TOKEN:%{HTTP:X-XSRF-Token}]
+
+    # Block direct HTTP access to sensitive root files & framework directories
+    RewriteRule ^(\.env.*|\.git.*|artisan|composer\..*|package.*\.json|phpunit\.xml|vite\.config\.js|start-server\.bat)$ - [F,L]
+    RewriteRule ^(app|bootstrap|config|database|node_modules|resources|routes|storage|tests|vendor)(/|$) - [F,L]
+
+    # Execute root index.php directly so Laravel detects /kelompok as base URL
+    RewriteRule ^index\.php$ - [L]
+
+    # Let /public/* resolve through public/.htaccess
+    RewriteRule ^public(/.*)?$ - [L]
+
+    # Serve existing static assets from public/ (build CSS/JS, menu photos, favicon)
+    RewriteCond %{DOCUMENT_ROOT}/kelompok/public/$1 -f
+    RewriteRule ^(.+)$ public/$1 [L]
+
+    # Route all application paths through root index.php
+    RewriteRule ^ index.php [L]
+</IfModule>
